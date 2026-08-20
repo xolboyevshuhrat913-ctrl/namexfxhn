@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VELOUR — Atir san'ati</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --obsidian:#0b090e;
+  --velvet:#1c1220;
+  --velvet-2:#241729;
+  --gold:#c9a15a;
+  --gold-soft:#e3c98a;
+  --rose:#b8564b;
+  --ivory:#f3ece4;
+  --muted:#9c8f9a;
+  --line: rgba(243,236,228,0.10);
+  --shadow: 0 20px 60px rgba(0,0,0,0.45);
+  --ease: cubic-bezier(.16,.84,.44,1);
+
+  --f-display: 'Cormorant Garamond', serif;
+  --f-body: 'Jost', sans-serif;
+  --f-utility: 'Inter', sans-serif;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--obsidian);
+  color:var(--ivory);
+  font-family:var(--f-body);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+img,svg{display:block;max-width:100%;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input{font-family:inherit;}
+ul{list-style:none;}
+::selection{background:var(--gold);color:var(--obsidian);}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+}
+
+/* ============ LIVELY BACKGROUND ============ */
+#bgCanvas{
+  position:fixed; inset:0; width:100%; height:100%;
+  z-index:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 0%, rgba(184,86,75,0.14), transparent 60%),
+    radial-gradient(ellipse 70% 60% at 85% 20%, rgba(201,161,90,0.10), transparent 55%),
+    radial-gradient(ellipse 90% 70% at 50% 100%, rgba(120,60,110,0.16), transparent 60%),
+    var(--obsidian);
+}
+.grain{
+  position:fixed; inset:0; z-index:1; pointer-events:none; opacity:0.05; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============ SCROLLBAR ============ */
+::-webkit-scrollbar{width:9px;}
+::-webkit-scrollbar-track{background:var(--obsidian);}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--gold), var(--rose)); border-radius:10px;}
+
+/* ============ LAYOUT WRAPPER ============ */
+.wrap{position:relative; z-index:2;}
+.container{width:min(1240px, 92%); margin:0 auto;}
+
+/* ============ NAV ============ */
+header{
+  position:fixed; top:0; left:0; right:0; z-index:50;
+  padding:22px 0;
+  transition: padding .4s var(--ease), background .4s var(--ease), border-color .4s var(--ease);
+  border-bottom:1px solid transparent;
+}
+header.scrolled{
+  padding:12px 0;
+  background:rgba(11,9,14,0.78);
+  backdrop-filter:blur(16px) saturate(140%);
+  border-bottom:1px solid var(--line);
+}
+nav{display:flex; align-items:center; justify-content:space-between; gap:24px;}
+.logo{
+  font-family:var(--f-display); font-size:1.65rem; letter-spacing:0.14em; font-weight:600;
+  color:var(--ivory); display:flex; align-items:baseline; gap:8px;
+}
+.logo span{font-family:var(--f-utility); font-size:0.55rem; letter-spacing:0.32em; color:var(--gold); font-weight:600; text-transform:uppercase;}
+.nav-links{display:flex; gap:34px; font-size:0.82rem; letter-spacing:0.05em;}
+.nav-links a{position:relative; color:var(--muted); transition:color .3s;}
+.nav-links a::after{
+  content:''; position:absolute; left:0; bottom:-6px; width:0; height:1px; background:var(--gold);
+  transition:width .35s var(--ease);
+}
+.nav-links a:hover{color:var(--ivory);}
+.nav-links a:hover::after{width:100%;}
+.nav-right{display:flex; align-items:center; gap:18px;}
+.icon-btn{
+  position:relative; width:38px; height:38px; display:flex; align-items:center; justify-content:center;
+  border:1px solid var(--line); border-radius:50%; color:var(--ivory); transition:.3s var(--ease);
+}
+.icon-btn:hover{border-color:var(--gold); color:var(--gold); transform:translateY(-2px);}
+.icon-btn svg{width:16px; height:16px;}
+.cart-count{
+  position:absolute; top:-6px; right:-6px; background:var(--rose); color:var(--ivory);
+  font-family:var(--f-utility); font-size:0.62rem; font-weight:700; width:18px; height:18px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; border:2px solid var(--obsidian);
+  transform:scale(0); transition:transform .3s var(--ease);
+}
+.cart-count.show{transform:scale(1);}
+
+/* ============ HERO ============ */
+.hero{
+  min-height:100vh; display:flex; align-items:center; position:relative;
+  padding:120px 0 60px;
+}
+.hero-grid{display:grid; grid-template-columns:1.1fr 0.9fr; gap:40px; align-items:center;}
+.eyebrow{
+  font-family:var(--f-utility); font-size:0.72rem; letter-spacing:0.35em; text-transform:uppercase;
+  color:var(--gold); margin-bottom:22px; display:flex; align-items:center; gap:12px;
+  opacity:0; animation:fadeUp .9s var(--ease) .1s forwards;
+}
+.eyebrow::before{content:''; width:34px; height:1px; background:var(--gold);}
+.hero h1{
+  font-family:var(--f-display); font-weight:500; font-size:clamp(2.8rem, 6vw, 5.4rem); line-height:1.02;
+  letter-spacing:-0.01em; color:var(--ivory);
+  opacity:0; animation:fadeUp 1s var(--ease) .25s forwards;
+}
+.hero h1 em{
+  font-style:italic; font-weight:400;
+  background:linear-gradient(100deg, var(--gold-soft), var(--rose) 60%, var(--gold));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.hero p{
+  margin-top:26px; max-width:440px; color:var(--muted); font-size:1.02rem; line-height:1.75;
+  opacity:0; animation:fadeUp 1s var(--ease) .4s forwards;
+}
+.hero-cta{
+  display:flex; gap:16px; margin-top:40px; flex-wrap:wrap;
+  opacity:0; animation:fadeUp 1s var(--ease) .55s forwards;
+}
+.btn{
+  font-family:var(--f-utility); font-size:0.8rem; font-weight:600; letter-spacing:0.06em;
+  padding:16px 32px; border-radius:2px; position:relative; overflow:hidden; transition:.4s var(--ease);
+}
+.btn-primary{background:var(--gold); color:var(--obsidian);}
+.btn-primary:hover{background:var(--gold-soft); transform:translateY(-3px); box-shadow:0 12px 30px rgba(201,161,90,0.25);}
+.btn-ghost{border:1px solid var(--line); color:var(--ivory);}
+.btn-ghost:hover{border-color:var(--gold); color:var(--gold); transform:translateY(-3px);}
+
+@keyframes fadeUp{from{opacity:0; transform:translateY(26px);} to{opacity:1; transform:translateY(0);}}
+
+/* hero visual */
+.hero-visual{position:relative; height:560px; display:flex; align-items:center; justify-content:center;}
+.orb{
+  position:absolute; width:420px; height:420px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, rgba(201,161,90,0.35), rgba(184,86,75,0.18) 45%, transparent 70%);
+  filter:blur(6px); animation:orbFloat 10s ease-in-out infinite;
+}
+@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1);} 50%{transform:translate(10px,-18px) scale(1.05);}}
+.hero-bottle{position:relative; z-index:3; width:210px; transition:transform .15s ease-out;}
+.hero-bottle svg{filter:drop-shadow(0 30px 40px rgba(0,0,0,0.55));}
+.petal{position:absolute; z-index:2; opacity:0.7; animation:driftDown linear infinite;}
+@keyframes driftDown{
+  0%{transform:translateY(-40px) translateX(0) rotate(0deg); opacity:0;}
+  10%{opacity:0.8;}
+  90%{opacity:0.5;}
+  100%{transform:translateY(560px) translateX(30px) rotate(220deg); opacity:0;}
+}
+.scroll-cue{
+  position:absolute; bottom:18px; left:50%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:8px; color:var(--muted);
+  font-family:var(--f-utility); font-size:0.62rem; letter-spacing:0.3em; text-transform:uppercase;
+}
+.scroll-cue .line{width:1px; height:34px; background:linear-gradient(var(--gold), transparent); animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:.3;} 50%{opacity:1;}}
+
+/* ============ MARQUEE ============ */
+.marquee-wrap{
+  border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+  overflow:hidden; padding:20px 0; position:relative;
+}
+.marquee{display:flex; width:max-content; animation:scrollX 32s linear infinite;}
+.marquee span{
+  font-family:var(--f-display); font-style:italic; font-size:1.5rem; color:var(--muted);
+  padding:0 28px; white-space:nowrap; display:flex; align-items:center; gap:28px;
+}
+.marquee span::after{content:'✦'; color:var(--gold); font-style:normal; font-size:0.9rem;}
+@keyframes scrollX{from{transform:translateX(0);} to{transform:translateX(-50%);}}
+
+/* ============ TRUST STRIP ============ */
+.trust{padding:70px 0; display:grid; grid-template-columns:repeat(4,1fr); gap:30px;}
+.trust-item{text-align:center; padding:0 10px;}
+.trust-item .num{font-family:var(--f-display); font-size:2.4rem; color:var(--gold); font-weight:500;}
+.trust-item .label{font-family:var(--f-utility); font-size:0.72rem; letter-spacing:0.1em; color:var(--muted); margin-top:6px; text-transform:uppercase;}
+
+/* ============ SECTION HEAD ============ */
+.section-head{display:flex; align-items:flex-end; justify-content:space-between; gap:20px; margin-bottom:44px; flex-wrap:wrap;}
+.section-head h2{font-family:var(--f-display); font-weight:500; font-size:clamp(2rem,4vw,3.1rem); letter-spacing:-0.01em;}
+.section-head .sub{color:var(--muted); max-width:420px; font-size:0.95rem; line-height:1.6;}
+
+/* reveal on scroll */
+.reveal{opacity:0; transform:translateY(36px); transition:opacity .8s var(--ease), transform .8s var(--ease);}
+.reveal.in{opacity:1; transform:translateY(0);}
+
+/* ============ CATALOG ============ */
+.catalog{padding:100px 0 60px;}
+.filters{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;}
+.chip{
+  font-family:var(--f-utility); font-size:0.76rem; letter-spacing:0.03em; padding:9px 18px;
+  border:1px solid var(--line); border-radius:30px; color:var(--muted); transition:.3s var(--ease);
+}
+.chip:hover{color:var(--ivory); border-color:var(--gold-soft);}
+.chip.active{background:var(--gold); color:var(--obsidian); border-color:var(--gold); font-weight:600;}
+.tools-row{display:flex; justify-content:space-between; align-items:center; gap:20px; margin:26px 0 40px; flex-wrap:wrap;}
+.search-box{
+  display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:30px;
+  padding:11px 18px; min-width:260px; transition:border-color .3s;
+}
+.search-box:focus-within{border-color:var(--gold);}
+.search-box input{background:none; border:none; outline:none; color:var(--ivory); font-size:0.85rem; width:100%;}
+.search-box svg{width:15px; height:15px; color:var(--muted); flex-shrink:0;}
+.result-count{font-family:var(--f-utility); font-size:0.78rem; color:var(--muted);}
+
+.grid{display:grid; grid-template-columns:repeat(4, 1fr); gap:22px;}
+
+.card{
+  background:linear-gradient(155deg, var(--velvet), var(--velvet-2));
+  border:1px solid var(--line); border-radius:6px; padding:26px 22px 22px;
+  position:relative; overflow:hidden; transition: transform .5s var(--ease), box-shadow .5s var(--ease), border-color .5s;
+  display:flex; flex-direction:column;
+}
+.card::before{
+  content:''; position:absolute; inset:0; opacity:0; transition:opacity .5s var(--ease);
+  background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%), rgba(201,161,90,0.10), transparent 60%);
+  pointer-events:none;
+}
+.card:hover{transform:translateY(-8px); box-shadow:var(--shadow); border-color:rgba(201,161,90,0.35);}
+.card:hover::before{opacity:1;}
+.card-top{display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:6px;}
+.tag{
+  font-family:var(--f-utility); font-size:0.6rem; letter-spacing:0.12em; text-transform:uppercase;
+  padding:4px 9px; border-radius:20px; border:1px solid var(--line); color:var(--muted);
+}
+.fav{width:30px; height:30px; display:flex; align-items:center; justify-content:center; color:var(--muted); transition:.3s;}
+.fav svg{width:15px; height:15px;}
+.fav:hover, .fav.active{color:var(--rose);}
+.fav.active svg{fill:var(--rose);}
+
+.bottle-stage{
+  height:190px; display:flex; align-items:center; justify-content:center; position:relative; margin:6px 0 10px;
+}
+.bottle-stage svg{width:92px; transition:transform .55s var(--ease);}
+.card:hover .bottle-stage svg{transform:translateY(-8px) rotate(-3deg) scale(1.04);}
+.shine{position:absolute; inset:0; overflow:hidden; pointer-events:none;}
+
+.card-name{font-family:var(--f-display); font-size:1.32rem; font-weight:600; letter-spacing:0.01em; margin-bottom:4px;}
+.card-notes{font-family:var(--f-utility); font-size:0.72rem; color:var(--muted); line-height:1.6; margin-bottom:16px; min-height:34px;}
+.card-notes b{color:var(--gold-soft); font-weight:600;}
+.card-bottom{display:flex; align-items:center; justify-content:space-between; margin-top:auto; padding-top:14px; border-top:1px solid var(--line);}
+.price{font-family:var(--f-utility); font-weight:700; font-size:0.98rem; color:var(--ivory);}
+.price .ml{font-weight:400; color:var(--muted); font-size:0.7rem; margin-left:4px;}
+.add-btn{
+  width:42px; height:42px; border-radius:50%; border:1px solid var(--gold); color:var(--gold);
+  display:flex; align-items:center; justify-content:center; transition:.35s var(--ease); position:relative; overflow:hidden;
+}
+.add-btn svg{width:16px; height:16px; transition:.3s;}
+.add-btn:hover{background:var(--gold); color:var(--obsidian);}
+.add-btn.added{background:#4c8c6b; border-color:#4c8c6b; color:#fff;}
+
+.load-more-wrap{display:flex; justify-content:center; margin-top:52px;}
+
+/* ============ CTA BAND ============ */
+.cta-band{
+  margin:120px 0; padding:90px 0; text-align:center; position:relative;
+  background:linear-gradient(180deg, transparent, rgba(184,86,75,0.06), transparent);
+  border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+}
+.cta-band h2{font-family:var(--f-display); font-weight:500; font-size:clamp(2.1rem,4.5vw,3.4rem); max-width:720px; margin:0 auto 30px; line-height:1.15;}
+.cta-band h2 em{font-style:italic; color:var(--gold);}
+
+/* ============ FOOTER ============ */
+footer{padding:80px 0 30px; border-top:1px solid var(--line);}
+.foot-grid{display:grid; grid-template-columns:1.4fr 1fr 1fr 1.2fr; gap:40px; padding-bottom:60px;}
+.foot-brand p{color:var(--muted); font-size:0.88rem; line-height:1.7; margin-top:16px; max-width:280px;}
+.foot-col h4{font-family:var(--f-utility); font-size:0.72rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--gold); margin-bottom:18px;}
+.foot-col a{display:block; color:var(--muted); font-size:0.88rem; margin-bottom:12px; transition:.3s;}
+.foot-col a:hover{color:var(--ivory); padding-left:4px;}
+.foot-social{display:flex; gap:10px; margin-top:18px;}
+.newsletter{display:flex; border-bottom:1px solid var(--line); padding-bottom:10px; margin-top:16px;}
+.newsletter input{background:none; border:none; outline:none; color:var(--ivory); font-size:0.85rem; flex:1;}
+.newsletter button{color:var(--gold); font-family:var(--f-utility); font-size:0.78rem; font-weight:600; letter-spacing:.05em;}
+.foot-bottom{display:flex; justify-content:space-between; align-items:center; padding-top:26px; border-top:1px solid var(--line); font-family:var(--f-utility); font-size:0.74rem; color:var(--muted); flex-wrap:wrap; gap:12px;}
+
+/* ============ CART DRAWER ============ */
+.overlay{
+  position:fixed; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(3px); z-index:90;
+  opacity:0; pointer-events:none; transition:opacity .4s var(--ease);
+}
+.overlay.show{opacity:1; pointer-events:auto;}
+.drawer{
+  position:fixed; top:0; right:0; height:100%; width:420px; max-width:92vw; background:var(--velvet);
+  border-left:1px solid var(--line); z-index:95; transform:translateX(100%); transition:transform .5s var(--ease);
+  display:flex; flex-direction:column;
+}
+.drawer.show{transform:translateX(0);}
+.drawer-head{display:flex; justify-content:space-between; align-items:center; padding:26px 26px 20px; border-bottom:1px solid var(--line);}
+.drawer-head h3{font-family:var(--f-display); font-size:1.5rem; font-weight:600;}
+.drawer-close{width:34px; height:34px; border-radius:50%; border:1px solid var(--line); display:flex; align-items:center; justify-content:center;}
+.drawer-close svg{width:14px; height:14px;}
+.drawer-body{flex:1; overflow-y:auto; padding:20px 26px;}
+.cart-empty{text-align:center; color:var(--muted); margin-top:60px; font-size:0.9rem;}
+.cart-item{display:flex; gap:14px; padding:16px 0; border-bottom:1px solid var(--line);}
+.cart-item .thumb{width:56px; height:70px; background:var(--velvet-2); border-radius:4px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
+.cart-item .thumb svg{width:34px;}
+.cart-item .info{flex:1;}
+.cart-item .info h5{font-family:var(--f-display); font-size:1.05rem; font-weight:600;}
+.cart-item .info .fam{font-size:0.7rem; color:var(--muted); margin:2px 0 8px;}
+.qty-row{display:flex; align-items:center; gap:10px;}
+.qty-btn{width:24px; height:24px; border:1px solid var(--line); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.8rem;}
+.qty-btn:hover{border-color:var(--gold); color:var(--gold);}
+.cart-item .remove{font-family:var(--f-utility); font-size:0.68rem; color:var(--muted); text-decoration:underline; margin-left:auto;}
+.cart-item .price-tag{font-family:var(--f-utility); font-weight:600; font-size:0.85rem; margin-left:10px; white-space:nowrap;}
+.drawer-foot{padding:22px 26px 28px; border-top:1px solid var(--line);}
+.sum-row{display:flex; justify-content:space-between; font-family:var(--f-utility); font-size:0.85rem; color:var(--muted); margin-bottom:8px;}
+.sum-row.total{color:var(--ivory); font-size:1.05rem; font-weight:700; margin:14px 0 20px;}
+.checkout-btn{width:100%; padding:16px; background:var(--gold); color:var(--obsidian); font-weight:700; letter-spacing:.04em; font-size:0.85rem; border-radius:3px; transition:.35s;}
+.checkout-btn:hover{background:var(--gold-soft);}
+
+/* ============ TOAST ============ */
+.toast-stack{position:fixed; bottom:26px; left:50%; transform:translateX(-50%); z-index:120; display:flex; flex-direction:column; gap:10px; align-items:center;}
+.toast{
+  background:var(--velvet-2); border:1px solid var(--gold); padding:13px 24px; border-radius:30px;
+  font-family:var(--f-utility); font-size:0.8rem; display:flex; align-items:center; gap:10px;
+  box-shadow:var(--shadow); opacity:0; transform:translateY(14px); animation:toastIn .35s var(--ease) forwards, toastOut .35s var(--ease) 2.2s forwards;
+}
+.toast svg{width:15px; height:15px; color:var(--gold);}
+@keyframes toastIn{to{opacity:1; transform:translateY(0);}}
+@keyframes toastOut{to{opacity:0; transform:translateY(-10px);}}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 980px){
+  .nav-links{display:none;}
+  .hero-grid{grid-template-columns:1fr; text-align:center;}
+  .hero p{margin-inline:auto;}
+  .hero-cta{justify-content:center;}
+  .hero-visual{height:400px; order:-1;}
+  .trust{grid-template-columns:repeat(2,1fr); row-gap:34px;}
+  .foot-grid{grid-template-columns:1fr 1fr; row-gap:40px;}
+  .grid{grid-template-columns:repeat(2,1fr);}
+}
+@media (max-width: 560px){
+  .grid{grid-template-columns:1fr 1fr; gap:14px;}
+  .card{padding:18px 14px 16px;}
+  .bottle-stage{height:150px;}
+  .foot-grid{grid-template-columns:1fr;}
+  .drawer{width:100%;}
+}
+</style>
+</head>
+<body>
+
+<div id="bgCanvas"></div>
+<div class="grain"></div>
+
+<div class="wrap">
+
+  <header id="siteHeader">
+    <div class="container">
+      <nav>
+        <a href="#" class="logo">VELOUR <span>Atir uyi</span></a>
+        <ul class="nav-links">
+          <li><a href="#hero">Bosh sahifa</a></li>
+          <li><a href="#catalog">Katalog</a></li>
+          <li><a href="#families">Oilalar</a></li>
+          <li><a href="#footer">Aloqa</a></li>
+        </ul>
+        <div class="nav-right">
+          <button class="icon-btn" id="searchToggle" aria-label="Qidiruv">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          </button>
+          <button class="icon-btn" id="cartToggle" aria-label="Savat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M6 6L4 3H2"/></svg>
+            <span class="cart-count" id="cartCount">0</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero" id="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">60 dan ortiq nodir atir</p>
+        <h1>Har bir <em>tomchida</em><br>bitta hikoya bor</h1>
+        <p>VELOUR — sharqona ambar, gullar shabnami va yog'ochli tuproq hidlarini bitta shishaga jamlagan atir uyi. O'zingizga mos xushbo'ylikni his eting, tanlang, sevib qoling.</p>
+        <div class="hero-cta">
+          <a href="#catalog" class="btn btn-primary">Katalogni ko'rish</a>
+          <a href="#families" class="btn btn-ghost">Oilalar bilan tanishish</a>
+        </div>
+      </div>
+      <div class="hero-visual" id="heroVisual">
+        <div class="orb"></div>
+        <div class="hero-bottle" id="heroBottle"></div>
+      </div>
+    </div>
+    <div class="scroll-cue"><span>Pastga</span><div class="line"></div></div>
+  </section>
+
+  <div class="marquee-wrap">
+    <div class="marquee" id="marquee"></div>
+  </div>
+
+  <section class="trust">
+    <div class="container" style="display:grid; grid-template-columns:repeat(4,1fr); gap:30px;">
+      <div class="trust-item reveal"><div class="num">64</div><div class="label">Atir turlari</div></div>
+      <div class="trust-item reveal"><div class="num">6</div><div class="label">Parfyum oilasi</div></div>
+      <div class="trust-item reveal"><div class="num">100%</div><div class="label">Original formula</div></div>
+      <div class="trust-item reveal"><div class="num">24soat</div><div class="label">Yetkazib berish</div></div>
+    </div>
+  </section>
+
+  <section class="catalog" id="catalog">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <h2>Kolleksiyani<br>kashf eting</h2>
+        </div>
+        <p class="sub">Sharqona qatlamlardan tortib, tiniq sitrusli izlargacha — har bir atir o'ziga xos xarakterga ega. Filtr orqali o'zingizga yoqqanini toping.</p>
+      </div>
+
+      <div class="filters" id="genderFilters"></div>
+      <div class="filters" id="familyFilters" style="margin-top:6px;"></div>
+
+      <div class="tools-row">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="text" id="searchInput" placeholder="Atir nomini qidiring...">
+        </div>
+        <div class="result-count" id="resultCount"></div>
+      </div>
+
+      <div class="grid" id="productGrid"></div>
+
+      <div class="load-more-wrap">
+        <button class="btn btn-ghost" id="loadMoreBtn">Yana ko'rsatish</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band reveal" id="families">
+    <div class="container">
+      <h2>Xushbo'ylik — bu <em>his-tuyg'u</em>,<br>tanlash esa san'atdir</h2>
+      <a href="#catalog" class="btn btn-primary">Barcha atirlarni ko'rish</a>
+    </div>
+  </section>
+
+  <footer id="footer">
+    <div class="container">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a href="#" class="logo">VELOUR <span>Atir uyi</span></a>
+          <p>2019-yildan beri original va nodir xushbo'ylik formulalarini to'plab, sizga taqdim etamiz. Har bir shisha — bir dunyo.</p>
+          <div class="foot-social">
+            <a href="#" class="icon-btn" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg></a>
+            <a href="#" class="icon-btn" aria-label="Telegram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 3L2 11l6 2 2 6 3-4 5 3z"/></svg></a>
+          </div>
+        </div>
+        <div class="foot-col">
+          <h4>Do'kon</h4>
+          <a href="#catalog">Katalog</a>
+          <a href="#families">Oilalar</a>
+          <a href="#">Yangi kelganlar</a>
+          <a href="#">Sovg'a to'plamlari</a>
+        </div>
+        <div class="foot-col">
+          <h4>Yordam</h4>
+          <a href="#">Yetkazib berish</a>
+          <a href="#">Qaytarish</a>
+          <a href="#">Ko'p so'raladigan savollar</a>
+          <a href="#">Bog'lanish</a>
+        </div>
+        <div class="foot-col">
+          <h4>Yangiliklar oling</h4>
+          <p style="color:var(--muted); font-size:0.85rem; line-height:1.6;">Yangi kolleksiyalar va chegirmalardan birinchi bo'lib xabardor bo'ling.</p>
+          <div class="newsletter">
+            <input type="email" placeholder="Email manzilingiz">
+            <button id="subscribeBtn">Yozilish</button>
+          </div>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© 2026 VELOUR Atir uyi. Barcha huquqlar himoyalangan.</span>
+        <span>Toshkent, O'zbekiston</span>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="cartDrawer">
+  <div class="drawer-head">
+    <h3>Savat</h3>
+    <button class="drawer-close" id="drawerClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot" id="drawerFoot" style="display:none;">
+    <div class="sum-row"><span>Mahsulotlar</span><span id="sumItems">0</span></div>
+    <div class="sum-row total"><span>Jami</span><span id="sumTotal">0 so'm</span></div>
+    <button class="checkout-btn" id="checkoutBtn">Buyurtmani rasmiylashtirish</button>
+  </div>
+</aside>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     1. FRAGRANCE FAMILIES — colors & notes pool
+  ============================================================ */
+  const FAMILIES = {
+    sharqiy:  { label:"Sharqiy",  c1:"#4a1942", c2:"#c96b52", notes:["Oud","Amber","Ladan","Safran"] },
+    gulli:    { label:"Gulli",    c1:"#7a2f4a", c2:"#eab0c9", notes:["Atirgul","Yasmin","Pion","Iris"] },
+    yogochli: { label:"Yog'ochli",c1:"#2e2419", c2:"#a3814f", notes:["Sandal","Kedr","Vetiver","Charm"] },
+    sitrusli: { label:"Sitrusli", c1:"#7a5a12", c2:"#f2cf5c", notes:["Bergamot","Limon","Apelsin","Grapefruit"] },
+    suvli:    { label:"Suvli",    c1:"#0d3b4a", c2:"#5fd3e8", notes:["Dengiz shabadasi","Nilufar","Bambuk","Yosemin"] },
+    musserli: { label:"Musserli", c1:"#3a2f45", c2:"#b7a3d6", notes:["Musk","Kashmir yog'ochi","Kukun","Vanil"] }
+  };
+  const GENDERS = { erkak:"Erkaklar", ayol:"Ayollar", uniseks:"Uniseks" };
+
+  const NAME_A = ["Velvet","Noir","Rose","Oud","Amber","Gold","Silver","Wild","Royal","Secret","Midnight","Crystal","Ember","Frost","Bloom","Whisper","Eclipse","Aurora","Nomad","Desert","Ocean","Ivory","Scarlet","Emerald","Sapphire","Opium","Lotus","Satin","Rebel","Divine"];
+  const NAME_B = ["Nuit","Fleur","Bois","Étoile","Rêve","Élixir","Mirage","Cachemire","Iris","Vanille","Ambre","Santal","Jasmin","Néroli","Cuir","Poudre","Absolu","Intense","Éclat","Legend"];
+
+  function seedRandom(seed){
+    let s = seed;
+    return function(){
+      s = (s * 9301 + 49297) % 233280;
+      return s / 233280;
+    };
+  }
+  const rnd = seedRandom(1337);
+  function pick(arr){ return arr[Math.floor(rnd()*arr.length)]; }
+  function randInt(min,max){ return Math.floor(rnd()*(max-min+1))+min; }
+
+  /* ============================================================
+     2. GENERATE 64 PRODUCTS
+  ============================================================ */
+  const famKeys = Object.keys(FAMILIES);
+  const genderKeys = Object.keys(GENDERS);
+  const usedNames = new Set();
+  const PRODUCTS = [];
+  let pid = 0;
+  while(PRODUCTS.length < 64){
+    const name = pick(NAME_A) + " " + pick(NAME_B);
+    if(usedNames.has(name)) continue;
+    usedNames.add(name);
+    pid++;
+    const famKey = famKeys[pid % famKeys.length === 0 ? famKeys.length-1 : (pid + Math.floor(rnd()*famKeys.length)) % famKeys.length];
+    const fam = FAMILIES[famKey];
+    const gender = pick(genderKeys);
+    const vol = pick([30,50,75,100]);
+    const priceBase = randInt(28,145) * 10000;
+    PRODUCTS.push({
+      id: pid,
+      name: name,
+      family: famKey,
+      gender: gender,
+      vol: vol,
+      price: priceBase,
+      top: pick(fam.notes),
+      base: pick(fam.notes)
+    });
+  }
+
+  function formatPrice(n){
+    return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
+  }
+
+  /* ============================================================
+     3. BOTTLE SVG GENERATOR
+  ============================================================ */
+  function bottleSVG(uid, c1, c2, big){
+    const gid = "g" + uid;
+    const sid = "s" + uid;
+    return `
+    <svg viewBox="0 0 120 210" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${c2}"/>
+          <stop offset="100%" stop-color="${c1}"/>
+        </linearGradient>
+        <linearGradient id="${sid}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="60" cy="200" rx="34" ry="7" fill="#000" opacity="0.35"/>
+      <rect x="47" y="8" width="26" height="18" rx="3" fill="#c9a15a"/>
+      <rect x="47" y="8" width="26" height="6" rx="2" fill="#e3c98a"/>
+      <rect x="53" y="24" width="14" height="16" fill="#2a2230" opacity="0.85"/>
+      <rect x="24" y="38" width="72" height="150" rx="20" fill="url(#${gid})" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+      <rect x="30" y="46" width="18" height="130" rx="10" fill="url(#${sid})" opacity="0.5"/>
+      <rect x="34" y="120" width="52" height="34" rx="4" fill="rgba(11,9,14,0.35)" stroke="rgba(255,255,255,0.25)" stroke-width="0.6"/>
+      <line x1="40" y1="132" x2="80" y2="132" stroke="rgba(255,255,255,0.4)" stroke-width="0.6"/>
+      <line x1="40" y1="140" x2="72" y2="140" stroke="rgba(255,255,255,0.25)" stroke-width="0.6"/>
+    </svg>`;
+  }
+
+  /* ============================================================
+     4. RENDER: MARQUEE
+  ============================================================ */
+  const marqueeWords = ["OUD","AMBER","ROSE OTA","VANIL","BERGAMOT","MUSK","SANDAL","YASMIN","NEROLI","LADAN","VETIVER","KASHMIR"];
+  const marqueeEl = document.getElementById('marquee');
+  const marqueeHTML = marqueeWords.map(w=>`<span>${w}</span>`).join('');
+  marqueeEl.innerHTML = marqueeHTML + marqueeHTML;
+
+  /* ============================================================
+     5. RENDER: HERO BOTTLE
+  ============================================================ */
+  document.getElementById('heroBottle').innerHTML = bottleSVG('hero', FAMILIES.sharqiy.c1, FAMILIES.sharqiy.c2);
+
+  // floating petals
+  const heroVisual = document.getElementById('heroVisual');
+  for(let i=0;i<10;i++){
+    const p = document.createElement('div');
+    p.className = 'petal';
+    const size = 4 + Math.random()*6;
+    p.style.width = size+'px';
+    p.style.height = size+'px';
+    p.style.left = (Math.random()*100)+'%';
+    p.style.top = '-20px';
+    p.style.borderRadius = '50%';
+    p.style.background = i % 2 === 0 ? 'var(--gold)' : 'var(--rose)';
+    p.style.animationDuration = (7 + Math.random()*8)+'s';
+    p.style.animationDelay = (Math.random()*8)+'s';
+    heroVisual.appendChild(p);
+  }
+
+  // parallax on mouse move
+  const heroBottleEl = document.getElementById('heroBottle');
+  document.querySelector('.hero').addEventListener('mousemove', function(e){
+    const rect = this.getBoundingClientRect();
+    const cx = (e.clientX - rect.left)/rect.width - 0.5;
+    const cy = (e.clientY - rect.top)/rect.height - 0.5;
+    heroBottleEl.style.transform = `rotate(${cx*10}deg) translate(${cx*14}px, ${cy*10}px)`;
+  });
+
+  /* ============================================================
+     6. FILTERS
+  ============================================================ */
+  let activeGender = 'all';
+  let activeFamily = 'all';
+  let searchTerm = '';
+  let visibleCount = 16;
+
+  const genderFilterEl = document.getElementById('genderFilters');
+  const familyFilterEl = document.getElementById('familyFilters');
+
+  function buildChips(el, keyLabelObj, activeVal, onPick){
+    let html = `<button class="chip ${activeVal==='all'?'active':''}" data-val="all">Barchasi</button>`;
+    for(const key in keyLabelObj){
+      html += `<button class="chip ${activeVal===key?'active':''}" data-val="${key}">${keyLabelObj[key].label || keyLabelObj[key]}</button>`;
+    }
+    el.innerHTML = html;
+    el.querySelectorAll('.chip').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        onPick(btn.dataset.val);
+      });
+    });
+  }
+
+  // Rebuild helper functions
+  function renderGenderChips(){
+    buildChips(genderFilterEl, GENDERS, activeGender, (val)=>{ activeGender = val; visibleCount = 16; renderGenderChips(); renderProducts(); });
+  }
+  function renderFamilyChips(){
+    buildChips(familyFilterEl, FAMILIES, activeFamily, (val)=>{ activeFamily = val; visibleCount = 16; renderFamilyChips(); renderProducts(); });
+  }
+  renderGenderChips();
+  renderFamilyChips();
+
+  document.getElementById('searchInput').addEventListener('input', function(e){
+    searchTerm = e.target.value.trim().toLowerCase();
+    visibleCount = 16;
+    renderProducts();
+  });
+
+  document.getElementById('searchToggle').addEventListener('click', function(){
+    document.getElementById('searchInput').focus();
+    document.getElementById('catalog').scrollIntoView({behavior:'smooth'});
+  });
+
+  /* ============================================================
+     7. RENDER PRODUCT GRID
+  ============================================================ */
+  const gridEl = document.getElementById('productGrid');
+  const resultCountEl = document.getElementById('resultCount');
+  const loadMoreBtn = document.getElementById('loadMoreBtn');
+
+  function getFiltered(){
+    return PRODUCTS.filter(p=>{
+      if(activeGender !== 'all' && p.gender !== activeGender) return false;
+      if(activeFamily !== 'all' && p.family !== activeFamily) return false;
+      if(searchTerm && !p.name.toLowerCase().includes(searchTerm)) return false;
+      return true;
+    });
+  }
+
+  function renderProducts(){
+    const filtered = getFiltered();
+    const slice = filtered.slice(0, visibleCount);
+    resultCountEl.textContent = filtered.length + " ta atir topildi";
+    loadMoreBtn.style.display = filtered.length > visibleCount ? 'inline-block' : 'none';
+
+    gridEl.innerHTML = slice.map(p=>{
+      const fam = FAMILIES[p.family];
+      const uid = 'p'+p.id;
+      return `
+      <article class="card reveal in" data-id="${p.id}">
+        <div class="card-top">
+          <span class="tag">${fam.label}</span>
+          <button class="fav" data-fav="${p.id}" aria-label="Sevimlilarga qo'shish">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-4.5-9.5-9C.7 8 2 4.5 5.5 4c2-.3 3.7.7 4.7 2.3.3.5.5 1 .8 1.7.3-.7.5-1.2.8-1.7C12.8 4.7 14.5 3.7 16.5 4 20 4.5 21.3 8 19.5 12c-2.5 4.5-9.5 9-9.5 9z"/></svg>
+          </button>
+        </div>
+        <div class="bottle-stage">${bottleSVG(uid, fam.c1, fam.c2)}</div>
+        <h3 class="card-name">${p.name}</h3>
+        <p class="card-notes"><b>Boshi:</b> ${p.top} · <b>Bazasi:</b> ${p.base}</p>
+        <div class="card-bottom">
+          <div class="price">${formatPrice(p.price)}<span class="ml">${p.vol}ml</span></div>
+          <button class="add-btn" data-add="${p.id}" aria-label="Savatga qo'shish">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M6 6L4 3H2"/></svg>
+          </button>
+        </div>
+      </article>`;
+    }).join('');
+
+    // hover glow position
+    gridEl.querySelectorAll('.card').forEach(card=>{
+      card.addEventListener('mousemove', (e)=>{
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', ((e.clientX-r.left)/r.width*100)+'%');
+        card.style.setProperty('--my', ((e.clientY-r.top)/r.height*100)+'%');
+      });
+    });
+    // add to cart
+    gridEl.querySelectorAll('[data-add]').forEach(btn=>{
+      btn.addEventListener('click', function(){
+        const id = parseInt(this.dataset.add);
+        addToCart(id);
+        this.classList.add('added');
+        this.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg>';
+        setTimeout(()=>{
+          this.classList.remove('added');
+          this.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/><path d="M6 6L4 3H2"/></svg>';
+        },1400);
+      });
+    });
+    // favorites
+    gridEl.querySelectorAll('[data-fav]').forEach(btn=>{
+      btn.addEventListener('click', function(){ this.classList.toggle('active'); });
+    });
+  }
+
+  loadMoreBtn.addEventListener('click', ()=>{
+    visibleCount += 16;
+    renderProducts();
+  });
+
+  renderProducts();
+
+  /* ============================================================
+     8. CART
+  ============================================================ */
+  let cart = {}; // id -> qty
+  const cartCountEl = document.getElementById('cartCount');
+  const drawerBody = document.getElementById('drawerBody');
+  const drawerFoot = document.getElementById('drawerFoot');
+  const sumItemsEl = document.getElementById('sumItems');
+  const sumTotalEl = document.getElementById('sumTotal');
+
+  function addToCart(id){
+    cart[id] = (cart[id] || 0) + 1;
+    updateCartUI();
+    showToast("Savatga qo'shildi ✓");
+    openDrawer();
+  }
+  function changeQty(id, delta){
+    if(!cart[id]) return;
+    cart[id] += delta;
+    if(cart[id] <= 0) delete cart[id];
+    updateCartUI();
+  }
+  function removeItem(id){
+    delete cart[id];
+    updateCartUI();
+  }
+
+  function updateCartUI(){
+    const ids = Object.keys(cart);
+    const totalQty = ids.reduce((s,id)=>s+cart[id],0);
+    cartCountEl.textContent = totalQty;
+    cartCountEl.classList.toggle('show', totalQty > 0);
+
+    if(ids.length === 0){
+      drawerBody.innerHTML = '<p class="cart-empty">Savatingiz hozircha bo\'sh.<br>Sevimli atirlaringizni qo\'shing.</p>';
+      drawerFoot.style.display = 'none';
+      return;
+    }
+    let total = 0;
+    drawerBody.innerHTML = ids.map(id=>{
+      const p = PRODUCTS.find(pp=>pp.id === parseInt(id));
+      const fam = FAMILIES[p.family];
+      const qty = cart[id];
+      const lineTotal = p.price * qty;
+      total += lineTotal;
+      return `
+      <div class="cart-item">
+        <div class="thumb">${bottleSVG('c'+id, fam.c1, fam.c2)}</div>
+        <div class="info">
+          <h5>${p.name}</h5>
+          <div class="fam">${fam.label} · ${p.vol}ml</div>
+          <div class="qty-row">
+            <button class="qty-btn" data-dec="${id}">−</button>
+            <span>${qty}</span>
+            <button class="qty-btn" data-inc="${id}">+</button>
+            <span class="price-tag">${formatPrice(lineTotal)}</span>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+    drawerFoot.style.display = 'block';
+    sumItemsEl.textContent = ids.reduce((s,id)=>s+cart[id],0) + " ta";
+    sumTotalEl.textContent = formatPrice(total);
+
+    drawerBody.querySelectorAll('[data-inc]').forEach(b=>b.addEventListener('click', ()=>changeQty(b.dataset.inc,1)));
+    drawerBody.querySelectorAll('[data-dec]').forEach(b=>b.addEventListener('click', ()=>changeQty(b.dataset.dec,-1)));
+  }
+  updateCartUI();
+
+  const drawer = document.getElementById('cartDrawer');
+  const overlay = document.getElementById('overlay');
+  function openDrawer(){ drawer.classList.add('show'); overlay.classList.add('show'); }
+  function closeDrawer(){ drawer.classList.remove('show'); overlay.classList.remove('show'); }
+  document.getElementById('cartToggle').addEventListener('click', openDrawer);
+  document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+  overlay.addEventListener('click', closeDrawer);
+
+  document.getElementById('checkoutBtn').addEventListener('click', ()=>{
+    if(Object.keys(cart).length === 0) return;
+    showToast("Buyurtma qabul qilindi. Rahmat! 🌹");
+    cart = {};
+    updateCartUI();
+    closeDrawer();
+  });
+
+  document.getElementById('subscribeBtn').addEventListener('click', (e)=>{
+    e.preventDefault();
+    showToast("Obuna bo'ldingiz, rahmat!");
+  });
+
+  /* ============================================================
+     9. TOAST
+  ============================================================ */
+  function showToast(msg){
+    const stack = document.getElementById('toastStack');
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg><span>${msg}</span>`;
+    stack.appendChild(t);
+    setTimeout(()=>t.remove(), 2600);
+  }
+
+  /* ============================================================
+     10. HEADER SCROLL + REVEAL ON SCROLL
+  ============================================================ */
+  const header = document.getElementById('siteHeader');
+  window.addEventListener('scroll', ()=>{
+    header.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+})();
+</script>
+</body>
+</html>
